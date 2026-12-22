@@ -1,6 +1,5 @@
 import pytest
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
 driver = None
 
 
@@ -16,15 +15,12 @@ def setup(request):
     # random browser selection through cmd
     browser_name = request.config.getoption('browser_name')
     if browser_name == "chrome":
-        service_obj = Service("D:/chromedriver.exe")
-        driver = webdriver.Chrome(service=service_obj)
+        driver = webdriver.Chrome()
     elif browser_name == "firefox":
-        service_obj = Service("D:/geckodriver.exe")
-        driver = webdriver.Firefox(service=service_obj)
+        driver = webdriver.Firefox()
     elif browser_name == "IE":
-        service_obj = Service("D:/IEDriverServer.exe")
-        driver = webdriver.Ie(service=service_obj)
-        driver.implicitly_wait(4)
+        driver = webdriver.Ie()
+    driver.implicitly_wait(4)
     driver.get("https://rahulshettyacademy.com/angularpractice/")
     driver.maximize_window()
     # driver initialisation to class level
@@ -33,7 +29,7 @@ def setup(request):
     driver.close()
 
 
-@pytest.mark.hookwrapper
+@pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item):
     """
         Extends the PyTest Plugin to take and embed screenshot in html report, whenever test fails.
@@ -42,7 +38,7 @@ def pytest_runtest_makereport(item):
     pytest_html = item.config.pluginmanager.getplugin('html')
     outcome = yield
     report = outcome.get_result()
-    extra = getattr(report, 'extra', [])
+    extra = getattr(report, 'extras', [])
 
     if report.when == 'call' or report.when == "setup":
         xfail = hasattr(report, 'wasxfail')
@@ -53,7 +49,7 @@ def pytest_runtest_makereport(item):
                 html = '<div><img src="%s" alt="screenshot" style="width:304px;height:228px;" ' \
                        'onclick="window.open(this.src)" align="right"/></div>' % file_name
                 extra.append(pytest_html.extras.html(html))
-        report.extra = extra
+        report.extras = extra
 
 
 def _capture_screenshot(name):

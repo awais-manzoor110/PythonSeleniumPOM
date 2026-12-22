@@ -1,4 +1,3 @@
-from time import sleep
 from utilites.baseclass import BaseClass
 from pageObjects.Homepage import Homepage
 
@@ -23,5 +22,4 @@ class Testone(BaseClass):
         search.checkbox_check().click()
         search.submit_check().click()
         success_text = search.success_message().text
-        sleep(3)
         assert "Success! Thank you!" in success_text
